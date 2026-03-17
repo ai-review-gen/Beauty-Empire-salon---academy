@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Review Generator</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+font-family: 'Segoe UI', sans-serif;
+margin:0;
+padding:0;
+}
+
+/* LOADING SCREEN */
+
+#loading{
+
+position:fixed;
+width:100%;
+height:100vh;
+
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+
+background:linear-gradient(135deg,#667eea,#764ba2);
+
+color:white;
+
+z-index:999;
+
+}
+
+.loader{
+
+width:70px;
+height:70px;
+border:6px solid rgba(255,255,255,0.3);
+border-top:6px solid white;
+border-radius:50%;
+
+animation:spin 1s linear infinite;
+
+margin-bottom:20px;
+
+}
+
+@keyframes spin{
+
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+
+}
+
+.ai-text{
+
+font-size:24px;
+font-weight:700;
+margin-bottom:10px;
+
+}
+
+.ai-sub{
+
+font-size:14px;
+opacity:0.8;
+
+}
+
+
+/* MAIN PAGE */
+
+body{
+
+background:linear-gradient(135deg,#667eea,#764ba2);
+
+height:100vh;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+}
+
+.card{
+
+display:none;
+
+width:90%;
+max-width:420px;
+
+padding:30px;
+
+border-radius:20px;
+
+background:rgba(255,255,255,0.15);
+
+backdrop-filter:blur(15px);
+
+box-shadow:0 20px 50px rgba(0,0,0,0.3);
+
+color:white;
+
+text-align:center;
+
+}
+
+.title{
+
+font-size:26px;
+font-weight:700;
+margin-bottom:10px;
+
+}
+
+.subtitle{
+
+font-size:14px;
+opacity:0.8;
+margin-bottom:20px;
+
+}
+
+textarea{
+
+width:100%;
+height:120px;
+
+border-radius:12px;
+border:none;
+
+padding:12px;
+
+font-size:15px;
+
+resize:none;
+
+outline:none;
+
+}
+
+button{
+
+width:100%;
+
+padding:13px;
+
+border:none;
+
+border-radius:10px;
+
+font-size:15px;
+
+cursor:pointer;
+
+margin-top:10px;
+
+font-weight:600;
+
+transition:0.3s;
+
+}
+
+.change{
+
+background:rgba(255,255,255,0.2);
+
+color:white;
+
+}
+
+.review{
+
+background:#00e676;
+
+color:black;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- AI LOADING SCREEN -->
+
+<div id="loading">
+
+<div class="loader"></div>
+
+<div class="ai-text">
+🤖 Google Review Ready by AI
+</div>
+
+<div class="ai-sub">
+Preparing your review...
+</div>
+
+</div>
+
+
+<!-- MAIN REVIEW PAGE -->
+
+<div class="card" id="mainPage">
+
+<div class="title">
+⭐ Leave a Review
+</div>
+
+<div class="subtitle">
+Your feedback helps others
+</div>
+
+<textarea id="reviewBox"></textarea>
+
+<button class="change" onclick="changeReview()">
+🔄 Change Review
+</button>
+
+<button class="review" onclick="leaveReview()">
+📋 Copy & Leave Google Review
+</button>
+
+</div>
+
+
+<script>
+
+const reviews=[
+
+"Excellent service, professional staff, highly recommended for beauty treatments in Nava Naroda Ahmedabad",
+"Great experience, friendly team, best salon for hair and skin care in Gujarat",
+"Clean environment, skilled beauticians, perfect place for bridal makeup and grooming",
+"Affordable pricing, modern equipment, amazing results for every visit",
+"Top quality service, polite staff, best academy for beauty courses in Ahmedabad",
+"Wonderful ambiance, expert professionals, highly satisfying experience every time",
+"Perfect place for hair styling, skincare treatments, and makeup services",
+"Highly trained staff, excellent customer service, great value for money",
+"Best salon in Nava Naroda, hygienic setup, very professional services",
+"Beautiful results, expert guidance, trusted beauty academy in Ahmedabad",
+"Ideal place for bridal packages, advanced treatments, highly recommended salon",
+"Friendly atmosphere, skilled artists, excellent hair and skin services",
+"Premium services, affordable prices, highly experienced professionals",
+"Neat and clean salon, cooperative staff, perfect beauty destination",
+"Best place for facials, hair spa, and makeup services in Gujarat",
+"Professional training academy, practical learning, supportive instructors",
+"High quality products used, visible results, completely satisfied",
+"Good hospitality, expert beauticians, highly recommended for brides",
+"Modern techniques, latest equipment, excellent service experience",
+"Comfortable environment, trained staff, best beauty services nearby",
+"Reliable salon, quality work, best for haircut and styling services",
+"Outstanding service, polite behavior, professional beauty treatments",
+"Great place for skincare, haircare, and makeup solutions",
+"Very hygienic salon, friendly staff, great experience every visit",
+"Perfect salon for grooming, beauty services, and bridal makeup",
+"Highly recommended academy, excellent teaching methods, practical training",
+"Good service quality, affordable rates, experienced professionals",
+"Best beauty parlour in Ahmedabad, excellent customer satisfaction",
+"Professional team, quality services, great results for skin treatments",
+"Clean setup, friendly staff, highly skilled beauticians",
+"Wonderful service, relaxing experience, best salon in Nava Naroda",
+"Excellent makeup services, long lasting results, professional artists",
+"Affordable packages, quality service, highly recommended beauty salon",
+"Great training academy, practical sessions, experienced faculty",
+"Best hair treatments, amazing results, highly satisfied customer",
+"Friendly team, clean environment, professional beauty services",
+"Highly skilled staff, modern techniques, great experience overall",
+"Reliable service, affordable pricing, trusted beauty destination",
+"Best place for bridal makeup, stunning results, expert artists",
+"Clean salon, cooperative staff, excellent service experience",
+"Professional environment, skilled beauticians, best salon nearby",
+"Top class service, affordable rates, highly recommended",
+"Excellent academy, great learning experience, expert trainers",
+"Best salon for hair spa, skin treatments, and makeup services",
+"Highly recommended place, friendly staff, professional work",
+"Wonderful results, expert service, clean and hygienic salon",
+"Great experience, affordable services, trained professionals",
+"Perfect beauty destination, high quality service, great results",
+"Friendly environment, expert beauticians, best services available",
+"Reliable salon, excellent service, highly recommended in Ahmedabad",
+  
+
+];
+
+
+function randomReview(){
+
+const index=Math.floor(Math.random()*reviews.length);
+
+document.getElementById("reviewBox").value=reviews[index];
+
+}
+
+
+function changeReview(){
+
+randomReview();
+
+}
+
+
+function leaveReview(){
+
+const text=document.getElementById("reviewBox").value;
+
+navigator.clipboard.writeText(text);
+
+window.open("https://www.google.com/search?sca_esv=4ae20d8bd47daad1&hl=en-IN&sxsrf=ANbL-n48g8gv8yJy_1AiADaGB8L_a94i3g:1773748940298&q=beauty+empire+salon+%26+academy+ahmedabad+reviews&uds=ALYpb_lkU9_ooVUzx8hOxUID1_J8CnVaIaOBgREEu_KIdmjUdk5rGt2vtnGNF0XiCczHqIkenoPTowepjW73fNMMy0LUupDzqD4FwDiE7hRx4sqENAG_Py6HHpRqPu1rvO4LwJzKeELzMLB5lppxIZuKjsXObdLOSid9w4CXbs6sL0X2tmeMs90Ce6LKWY6Gmjff-Ya3fWA-_pjhCglmXmRQlDEIhzEBSdUesN-U2hMelaws9o3p2dFt3yyprqyfXD3v7qGjGj4i_PmAMoJXCYD7pJbCH2R-E0_M18_NuwOUt_hS0ca8vaJGMXKdS6mqQWrqKmlwIlIj0UX5dp-l5E14QqbiXRA2h5S_J72GLr7_tbAFQUETE-_tkgLySxEAWgWCRdQjm3lywAEbQsL9SakcssyxmxC5V1QxSznbD1OivD3dVojTvnorpIh3l11kXZhDcByUVbbk3TIyaoEsOEaaxtedBKiGySj9SIUOmibS26Y5HsXCVHXEpiuWzVi-dtGXQv8vc5qJJkRu2n_XuivPsdzJcBYkdJNSaFyrxZQDtYSq01ex3NQLBH9IsygEmqSNYQlP2LpF&si=AL3DRZEsmMGCryMMFSHJ3StBhOdZ2-6yYkXd_doETEE1OR-qOZJrI-9R7FCFycXr956WJDFXXbmPPa0R17CbQywZFvJKrOhK6Q1dlYrI3Hr0uNq3O4zj3oW9uQagLXK3TLQxlMsXvOLGFiFVGbZhc-etPWxJwSn361-VUNCngOG5TUCrEWwBw_8%3D&sa=X&ved=2ahUKEwjzgYfc8aaTAxUC3jgGHT9FKE4Qk8gLegQIGhAB&ictx=1&stq=1&cs=1&lei=zEK5afPrEYK84-EPv4qh8QQ#ebo=2");
+
+}
+
+
+/* LOADING SCREEN TIMER */
+
+setTimeout(function(){
+
+document.getElementById("loading").style.display="none";
+
+document.getElementById("mainPage").style.display="block";
+
+randomReview();
+
+},2500);
+
+</script>
+
+</body>
+
+</html>
